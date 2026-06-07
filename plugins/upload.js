@@ -1,6 +1,6 @@
 const { default: axios } = require('axios')
 const createOption = require('../util/option.js')
-const { getUploadData } = require('../util/fileHelper')
+const { getUploadData } = require('../util/fileHelper.js')
 
 module.exports = async (query, request) => {
   const data = {

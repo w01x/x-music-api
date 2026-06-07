@@ -5,7 +5,7 @@ const {
   getUploadData,
   getFileExtension,
   sanitizeFilename,
-} = require('../util/fileHelper')
+} = require('../util/fileHelper.js')
 
 module.exports = async (query, request) => {
   const ext = getFileExtension(query.songFile.name)

@@ -3,7 +3,7 @@ const fs = require('fs')
 var xml2js = require('xml2js')
 
 const createOption = require('../util/option.js')
-const { getFileExtension, readFileChunk } = require('../util/fileHelper')
+const { getFileExtension, readFileChunk } = require('../util/fileHelper.js')
 
 var parser = new xml2js.Parser()
 
