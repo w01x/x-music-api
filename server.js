@@ -2,6 +2,7 @@ require('dotenv').config()
 const fs = require('fs')
 const path = require('path')
 const express = require('express')
+const axios = require('axios')
 const request = require('./util/request')
 const packageJSON = require('./package.json')
 const exec = require('child_process').exec
@@ -272,6 +273,49 @@ async function constructServer(moduleDefs) {
     'fm_trash.js': '/fm_trash',
     'personal_fm.js': '/personal_fm',
   }
+
+  /**
+   * 音频代理（Web Audio API 可视化用，解决跨域 + 支持 Range 拖动进度）
+   */
+  app.get('/proxy/audio', async (req, res) => {
+    const targetUrl = req.query.url
+    if (!targetUrl) {
+      return res.status(400).json({ code: 400, msg: '缺少 url 参数' })
+    }
+
+    try {
+      const headers = {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        Referer: 'https://music.163.com/',
+      }
+      if (req.headers.range) headers.Range = req.headers.range
+
+      const upstream = await axios({
+        method: 'get',
+        url: targetUrl,
+        headers,
+        responseType: 'stream',
+        timeout: 30000,
+        decompress: false,
+        maxRedirects: 5,
+        validateStatus: (status) => status >= 200 && status < 400,
+      })
+
+      const upHeaders = upstream.headers || {}
+      if (upHeaders['content-type']) res.set('Content-Type', upHeaders['content-type'])
+      if (upHeaders['content-length']) res.set('Content-Length', upHeaders['content-length'])
+      if (upHeaders['content-range']) res.set('Content-Range', upHeaders['content-range'])
+      res.set('Accept-Ranges', upHeaders['accept-ranges'] || 'bytes')
+      if (upHeaders['cache-control']) res.set('Cache-Control', upHeaders['cache-control'])
+
+      res.status(upstream.status)
+      upstream.data.pipe(res)
+      upstream.data.on('error', () => res.destroy())
+    } catch (err) {
+      res.status(502).json({ code: 502, msg: '音频代理失败: ' + (err.message || '') })
+    }
+  })
 
   /**
    * Load every modules in this directory
