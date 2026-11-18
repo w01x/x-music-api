@@ -1,7 +1,10 @@
 const fs = require('fs')
 const path = require('path')
 const os = require('os')
-const { cookieToJson, generateRandomChineseIP } = require('./util/index')
+const {
+  cookieToJson,
+  generateRandomChineseIP,
+} = require('./src/providers/netease/legacy/util/index')
 
 async function generateConfig() {
   const tokenPath = path.join(os.tmpdir(), 'anonymous_token')
@@ -11,9 +14,11 @@ async function generateConfig() {
 
   global.cnIp = generateRandomChineseIP()
 
-  const request = require('./util/request')
-  const registerAnonymous = require('./module/register_anonimous')
-  const { getXeapiPublicKey } = require('./util/xeapiKey')
+  const request = require('./src/providers/netease/legacy/util/request')
+  const registerAnonymous = require('./src/providers/netease/legacy/module/register_anonimous')
+  const {
+    getXeapiPublicKey,
+  } = require('./src/providers/netease/legacy/util/xeapiKey')
 
   try {
     const response = await registerAnonymous({}, request)

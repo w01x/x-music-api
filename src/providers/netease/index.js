@@ -1,21 +1,21 @@
-const request = require('../../util/request')
-const { AppError } = require('../errors')
+const request = require('./legacy/util/request')
+const { AppError } = require('../../errors')
 
 const modules = {
-  search: require('../../module/search'),
-  songDetail: require('../../module/song_detail'),
-  lyric: require('../../module/lyric'),
-  lyricNew: require('../../module/lyric_new'),
-  songUrl: require('../../module/song_url_v1'),
-  loginQrKey: require('../../module/login_qr_key'),
-  loginQrCreate: require('../../module/login_qr_create'),
-  loginQrCheck: require('../../module/login_qr_check'),
-  loginStatus: require('../../module/login_status'),
-  loginCellphone: require('../../module/login_cellphone'),
-  captchaSent: require('../../module/captcha_sent'),
-  captchaVerify: require('../../module/captcha_verify'),
-  like: require('../../module/like'),
-  likeList: require('../../module/likelist'),
+  search: require('./legacy/module/search'),
+  songDetail: require('./legacy/module/song_detail'),
+  lyric: require('./legacy/module/lyric'),
+  lyricNew: require('./legacy/module/lyric_new'),
+  songUrl: require('./legacy/module/song_url_v1'),
+  loginQrKey: require('./legacy/module/login_qr_key'),
+  loginQrCreate: require('./legacy/module/login_qr_create'),
+  loginQrCheck: require('./legacy/module/login_qr_check'),
+  loginStatus: require('./legacy/module/login_status'),
+  loginCellphone: require('./legacy/module/login_cellphone'),
+  captchaSent: require('./legacy/module/captcha_sent'),
+  captchaVerify: require('./legacy/module/captcha_verify'),
+  like: require('./legacy/module/like'),
+  likeList: require('./legacy/module/likelist'),
 }
 
 async function callModule(name, query, cookie) {
