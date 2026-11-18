@@ -14,6 +14,32 @@ npm start
 
 The service listens on `http://localhost:3000`.
 
+## Structure
+
+```text
+index.js                         # process entry and HTTP startup
+src/
+├─ app.js                       # Express composition
+├─ routes.js                    # public /v1 routes
+├─ music-service.js             # provider dispatch and metadata cache
+├─ history-service.js           # Minimo-owned playback history
+├─ metadata-cache.js            # bounded in-memory metadata cache
+├─ audio-proxy.js               # controlled streaming proxy
+├─ errors.js
+└─ providers/
+   ├─ registry.js
+   ├─ netease/
+   │  ├─ index.js               # NeteaseProvider
+   │  ├─ adapter.js             # Netease to Minimo model
+   │  ├─ api/                   # Netease business endpoints
+   │  ├─ client/                # HTTP, crypto, cookie and device logic
+   │  └─ bootstrap.js           # anonymous session bootstrap
+   ├─ qishui/
+   ├─ qq/
+   ├─ kugou/
+   └─ local/
+```
+
 ## Public API
 
 All resource endpoints identify the source platform explicitly.

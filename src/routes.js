@@ -1,6 +1,6 @@
 const express = require('express')
 const { AppError, toAppError } = require('./errors')
-const { streamTrackAudio } = require('./media')
+const { streamTrackAudio } = require('./audio-proxy')
 
 function asyncRoute(handler) {
   return (req, res, next) => {

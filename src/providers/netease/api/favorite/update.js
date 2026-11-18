@@ -1,6 +1,6 @@
 // 红心与取消红心歌曲
 
-const createOption = require('../../protocol/options')
+const createOption = require('../../client/options')
 module.exports = (query, request) => {
   query.like = query.like == 'false' ? false : true
   const data = {

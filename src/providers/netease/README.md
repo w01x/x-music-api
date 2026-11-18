@@ -6,17 +6,20 @@ This directory owns all Netease-specific code.
 netease/
 ├─ index.js          # provider interface
 ├─ adapter.js        # Netease response to Minimo model
-├─ endpoints/        # Netease business endpoints
+├─ bootstrap.js      # anonymous session and xeapi key setup
+├─ api/              # Netease business endpoints
 │  ├─ search.js
 │  ├─ song/
 │  ├─ lyric/
 │  ├─ auth/
-│  └─ favorites/
-└─ protocol/
-   ├─ request.js     # HTTP and server session protocol
+│  └─ favorite/
+└─ client/
+   ├─ request.js     # HTTP protocol
    ├─ crypto.js      # Netease encryption
    ├─ options.js     # request options
-   ├─ shared.js      # cookies, device ID and IP helpers
+   ├─ cookies.js     # cookie serialization
+   ├─ device.js      # device and chain IDs
+   ├─ ip.js          # China IP selection
    ├─ config.json
    ├─ xeapi-key.js
    ├─ logger.js
@@ -24,5 +27,5 @@ netease/
 ```
 
 `index.js` is the only module platform-neutral services should import.
-`endpoints` describes what Netease operations are called, while `protocol`
-describes how those calls are authenticated, encrypted and transported.
+`api` describes which Netease operations are called, while `client` describes
+how those calls are authenticated, encrypted and transported.

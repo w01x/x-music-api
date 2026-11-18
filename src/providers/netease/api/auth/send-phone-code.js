@@ -1,6 +1,6 @@
 // 发送验证码
 
-const createOption = require('../../protocol/options')
+const createOption = require('../../client/options')
 module.exports = (query, request) => {
   const data = {
     ctcode: query.ctcode || '86',

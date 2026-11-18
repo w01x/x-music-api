@@ -2,7 +2,7 @@
 
 const CryptoJS = require('crypto-js')
 
-const createOption = require('../../protocol/options')
+const createOption = require('../../client/options')
 module.exports = async (query, request) => {
   const data = {
     type: '1',

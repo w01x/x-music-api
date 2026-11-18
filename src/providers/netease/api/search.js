@@ -1,6 +1,6 @@
 // 搜索
 
-const createOption = require('../protocol/options')
+const createOption = require('../client/options')
 module.exports = (query, request) => {
   if (query.type && query.type == '2000') {
     const data = {

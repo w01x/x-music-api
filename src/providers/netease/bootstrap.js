@@ -3,22 +3,24 @@ const path = require('path')
 const os = require('os')
 const {
   cookieToJson,
-  generateRandomChineseIP,
-} = require('./src/providers/netease/protocol/shared')
+} = require('./client/cookies')
+const {
+  generateRandomChineseIp,
+} = require('./client/ip')
 
-async function generateConfig() {
+async function bootstrapNetease() {
   const tokenPath = path.join(os.tmpdir(), 'anonymous_token')
   if (!fs.existsSync(tokenPath)) {
     fs.writeFileSync(tokenPath, '', 'utf8')
   }
 
-  global.cnIp = generateRandomChineseIP()
+  global.cnIp = generateRandomChineseIp()
 
-  const request = require('./src/providers/netease/protocol/request')
-  const registerAnonymous = require('./src/providers/netease/endpoints/auth/anonymous')
+  const request = require('./client/request')
+  const registerAnonymous = require('./api/auth/anonymous')
   const {
     getXeapiPublicKey,
-  } = require('./src/providers/netease/protocol/xeapi-key')
+  } = require('./client/xeapi-key')
 
   try {
     const response = await registerAnonymous({}, request)
@@ -45,4 +47,4 @@ async function generateConfig() {
   }
 }
 
-module.exports = generateConfig
+module.exports = bootstrapNetease

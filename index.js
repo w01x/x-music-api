@@ -1,6 +1,16 @@
-const { createApp } = require('./src/app')
+#!/usr/bin/env node
+require('dotenv').config()
 
-function startServer() {
+const { createApp } = require('./src/app')
+const bootstrapNetease = require('./src/providers/netease/bootstrap')
+
+async function startServer() {
+  try {
+    await bootstrapNetease()
+  } catch (error) {
+    console.warn('Netease bootstrap failed:', error.message)
+  }
+
   const port = Number(process.env.PORT || 3000)
   const host = process.env.HOST || '0.0.0.0'
   const { app } = createApp()

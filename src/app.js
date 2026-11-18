@@ -1,6 +1,6 @@
 const express = require('express')
-const { MetadataCache } = require('./cache')
-const { HistoryService } = require('./history')
+const { MetadataCache } = require('./metadata-cache')
+const { HistoryService } = require('./history-service')
 const { MusicService } = require('./music-service')
 const { createProviderRegistry } = require('./providers/registry')
 const { createApiRouter } = require('./routes')

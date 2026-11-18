@@ -1,22 +1,22 @@
-const request = require('./protocol/request')
+const request = require('./client/request')
 const { AppError } = require('../../errors')
 const { mapTrack, mapLoginSession } = require('./adapter')
 
 const modules = {
-  search: require('./endpoints/search'),
-  songDetail: require('./endpoints/song/detail'),
-  lyric: require('./endpoints/lyric/standard'),
-  lyricNew: require('./endpoints/lyric/word'),
-  songUrl: require('./endpoints/song/url'),
-  loginQrKey: require('./endpoints/auth/qr-key'),
-  loginQrCreate: require('./endpoints/auth/qr-create'),
-  loginQrCheck: require('./endpoints/auth/qr-check'),
-  loginStatus: require('./endpoints/auth/status'),
-  loginCellphone: require('./endpoints/auth/phone-login'),
-  captchaSent: require('./endpoints/auth/phone-code-send'),
-  captchaVerify: require('./endpoints/auth/phone-code-verify'),
-  like: require('./endpoints/favorites/set'),
-  likeList: require('./endpoints/favorites/list'),
+  search: require('./api/search'),
+  songDetail: require('./api/song/detail'),
+  lyric: require('./api/lyric/lrc'),
+  lyricNew: require('./api/lyric/yrc'),
+  songUrl: require('./api/song/playback'),
+  loginQrKey: require('./api/auth/qr-key'),
+  loginQrCreate: require('./api/auth/qr-create'),
+  loginQrCheck: require('./api/auth/qr-check'),
+  loginStatus: require('./api/auth/login-status'),
+  loginCellphone: require('./api/auth/phone-login'),
+  captchaSent: require('./api/auth/send-phone-code'),
+  captchaVerify: require('./api/auth/verify-phone-code'),
+  like: require('./api/favorite/update'),
+  likeList: require('./api/favorite/list'),
 }
 
 async function callModule(name, query, cookie) {
