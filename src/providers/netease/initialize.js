@@ -8,7 +8,7 @@ const {
   generateRandomChineseIp,
 } = require('./client/ip')
 
-async function bootstrapNetease() {
+async function initializeNetease() {
   const tokenPath = path.join(os.tmpdir(), 'anonymous_token')
   if (!fs.existsSync(tokenPath)) {
     fs.writeFileSync(tokenPath, '', 'utf8')
@@ -47,4 +47,4 @@ async function bootstrapNetease() {
   }
 }
 
-module.exports = bootstrapNetease
+module.exports = initializeNetease

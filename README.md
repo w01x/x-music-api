@@ -30,10 +30,10 @@ src/
    ├─ registry.js
    ├─ netease/
    │  ├─ index.js               # NeteaseProvider
-   │  ├─ adapter.js             # Netease to Minimo model
+   │  ├─ mapper.js              # Netease to Minimo model
    │  ├─ api/                   # Netease business endpoints
    │  ├─ client/                # HTTP, crypto, cookie and device logic
-   │  └─ bootstrap.js           # anonymous session bootstrap
+   │  └─ initialize.js          # anonymous session initialization
    ├─ qishui/
    ├─ qq/
    ├─ kugou/

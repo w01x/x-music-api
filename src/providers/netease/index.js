@@ -1,6 +1,6 @@
 const request = require('./client/request')
 const { AppError } = require('../../errors')
-const { mapTrack, mapLoginSession } = require('./adapter')
+const { mapTrack, mapLoginSession } = require('./mapper')
 
 const modules = {
   search: require('./api/search'),

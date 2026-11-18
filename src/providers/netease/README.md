@@ -5,8 +5,8 @@ This directory owns all Netease-specific code.
 ```text
 netease/
 ├─ index.js          # provider interface
-├─ adapter.js        # Netease response to Minimo model
-├─ bootstrap.js      # anonymous session and xeapi key setup
+├─ mapper.js         # Netease response to Minimo model
+├─ initialize.js     # anonymous session and xeapi key setup
 ├─ api/              # Netease business endpoints
 │  ├─ search.js
 │  ├─ song/

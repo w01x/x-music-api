@@ -6,7 +6,7 @@ const path = require('path')
 const { once } = require('events')
 const { HistoryService } = require('../src/history-service')
 const { MetadataCache } = require('../src/metadata-cache')
-const { mapTrack } = require('../src/providers/netease/adapter')
+const { mapTrack } = require('../src/providers/netease/mapper')
 const { createProviderRegistry } = require('../src/providers/registry')
 const { createApp } = require('../src/app')
 
