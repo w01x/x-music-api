@@ -1,3 +1,4 @@
+// 管理 Minimo 自有播放历史的读写、去重和容量限制。
 const fs = require('fs')
 const path = require('path')
 const { AppError } = require('./errors')

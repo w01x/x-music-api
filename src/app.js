@@ -1,3 +1,4 @@
+// 创建并配置 Express 应用，完成中间件与服务实例的组装。
 const express = require('express')
 const { MetadataCache } = require('./metadata-cache')
 const { HistoryService } = require('./history-service')

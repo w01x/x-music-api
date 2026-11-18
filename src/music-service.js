@@ -1,3 +1,4 @@
+// 按 platform 调度 Provider，并提供统一的音乐业务入口。
 const { AppError } = require('./errors')
 
 class MusicService {

@@ -1,3 +1,4 @@
+// 定义 Minimo 对外提供的 HTTP API 路由。
 const express = require('express')
 const { AppError, toAppError } = require('./errors')
 const { streamTrackAudio } = require('./audio-proxy')

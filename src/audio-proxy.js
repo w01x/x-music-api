@@ -1,3 +1,4 @@
+// 将已解析的音频地址以支持 Range 的流式方式转发给客户端。
 const axios = require('axios')
 const { pipeline } = require('stream')
 const http = require('http')

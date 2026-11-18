@@ -1,3 +1,4 @@
+// 定义统一业务错误类型和错误响应转换。
 class AppError extends Error {
   constructor(code, message, status = 400, details = null) {
     super(message)

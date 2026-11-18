@@ -1,3 +1,4 @@
+// 提供有 TTL 和容量上限的进程内元数据缓存。
 class MetadataCache {
   constructor({ maxEntries = 300, defaultTtlMs = 60_000 } = {}) {
     this.maxEntries = maxEntries
