@@ -1,3 +1,4 @@
+// 将网易云接口响应转换为 Minimo 统一数据。
 function mapArtist(artist) {
   return {
     platform: 'netease',

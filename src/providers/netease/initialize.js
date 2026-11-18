@@ -1,3 +1,4 @@
+// 初始化网易云客户端所需的环境。
 const fs = require('fs')
 const path = require('path')
 const os = require('os')
