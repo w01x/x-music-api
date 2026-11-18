@@ -1,41 +1,43 @@
 const fs = require('fs')
 const path = require('path')
-const { register_anonimous } = require('./main')
+const os = require('os')
 const { cookieToJson, generateRandomChineseIP } = require('./util/index')
-const { getXeapiPublicKey } = require('./util/xeapiKey')
-const tmpPath = require('os').tmpdir()
 
 async function generateConfig() {
+  const tokenPath = path.join(os.tmpdir(), 'anonymous_token')
+  if (!fs.existsSync(tokenPath)) {
+    fs.writeFileSync(tokenPath, '', 'utf8')
+  }
+
   global.cnIp = generateRandomChineseIP()
+
+  const request = require('./util/request')
+  const registerAnonymous = require('./module/register_anonimous')
+  const { getXeapiPublicKey } = require('./util/xeapiKey')
+
   try {
-    const res = await register_anonimous()
-    const cookie = res.body.cookie
-    if (cookie) {
-      const cookieObj = cookieToJson(cookie)
-      fs.writeFileSync(
-        path.resolve(tmpPath, 'anonymous_token'),
-        cookieObj.MUSIC_A,
-        'utf-8',
-      )
+    const response = await registerAnonymous({}, request)
+    const cookie = cookieToJson(response.body?.cookie || '')
+    if (cookie.MUSIC_A) {
+      fs.writeFileSync(tokenPath, cookie.MUSIC_A, 'utf8')
     }
   } catch (error) {
-    console.log(error)
+    console.warn('Anonymous Netease session unavailable:', error.message)
   }
+
   try {
-    let currentPublicKey = {}
+    const keyPath = path.join(os.tmpdir(), 'xeapi_public_key')
+    let currentKey = {}
     try {
-      currentPublicKey = JSON.parse(
-        fs.readFileSync(path.resolve(tmpPath, 'xeapi_public_key'), 'utf-8'),
-      )
-    } catch (_) {}
-    const publicKey = await getXeapiPublicKey(currentPublicKey, global.deviceId)
-    fs.writeFileSync(
-      path.resolve(tmpPath, 'xeapi_public_key'),
-      JSON.stringify(publicKey),
-      'utf-8',
-    )
+      currentKey = JSON.parse(fs.readFileSync(keyPath, 'utf8'))
+    } catch {
+      currentKey = {}
+    }
+    const nextKey = await getXeapiPublicKey(currentKey, global.deviceId)
+    fs.writeFileSync(keyPath, JSON.stringify(nextKey), 'utf8')
   } catch (error) {
-    console.log(error)
+    console.warn('Netease xeapi key unavailable:', error.message)
   }
 }
+
 module.exports = generateConfig

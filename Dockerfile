@@ -1,16 +1,13 @@
-FROM node:lts-alpine
-
-RUN apk add --no-cache tini
-
-ENV NODE_ENV production
-USER node
+FROM node:22-alpine
 
 WORKDIR /app
 
-COPY --chown=node:node . ./
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
 
-RUN yarn --network-timeout=100000
+COPY --chown=node:node . .
 
+USER node
 EXPOSE 3000
 
-CMD [ "/sbin/tini", "--", "node", "app.js" ]
+CMD ["node", "app.js"]

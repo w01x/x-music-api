@@ -2,7 +2,6 @@
 const encrypt = require('./crypto')
 const CryptoJS = require('crypto-js')
 const { default: axios } = require('axios')
-const logger = require('./logger')
 const { PacProxyAgent } = require('pac-proxy-agent')
 const http = require('http')
 const https = require('https')
@@ -14,16 +13,15 @@ const {
   cookieToJson,
   cookieObjToString,
   toBoolean,
-  generateRandomChineseIP,
 } = require('./index')
 const { URLSearchParams, URL } = require('url')
 const { APP_CONF } = require('./config.json')
 
 // 预先读取匿名token并缓存
-const anonymous_token = fs.readFileSync(
-  path.resolve(tmpPath, './anonymous_token'),
-  'utf-8',
-)
+const anonymousTokenPath = path.resolve(tmpPath, './anonymous_token')
+const anonymous_token = fs.existsSync(anonymousTokenPath)
+  ? fs.readFileSync(anonymousTokenPath, 'utf-8')
+  : ''
 const xeapiPublicKeyPath = path.resolve(tmpPath, './xeapi_public_key')
 let xeapi_public_key = null
 const loadXeapiPublicKey = () => {
@@ -44,14 +42,13 @@ const floor = Math.floor
 const random = Math.random
 const now = Date.now
 const keys = Object.keys
-const stringify = JSON.stringify
 const parse = JSON.parse
 const characters = 'abcdefghijklmnopqrstuvwxyz'
 const charactersLength = characters.length
 
-// 预先创建HTTP/HTTPS agents并重用
-const createHttpAgent = () => new http.Agent({ keepAlive: true })
-const createHttpsAgent = () => new https.Agent({ keepAlive: true })
+// 所有网易云请求复用同一组连接池。
+const sharedHttpAgent = new http.Agent({ keepAlive: true })
+const sharedHttpsAgent = new https.Agent({ keepAlive: true })
 
 // 预先计算WNMCID（只计算一次）
 const WNMCID = (function () {
@@ -330,8 +327,9 @@ const createRequest = (uri, data, options) => {
       url: url,
       headers: headers,
       data: new URLSearchParams(encryptData).toString(),
-      httpAgent: createHttpAgent(),
-      httpsAgent: createHttpsAgent(),
+      httpAgent: sharedHttpAgent,
+      httpsAgent: sharedHttpsAgent,
+      timeout: 20_000,
     }
 
     // 使用返回值加密

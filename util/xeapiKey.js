@@ -36,6 +36,7 @@ const getXeapiPublicKey = async (currentPublicKey = {}, deviceId = '') => {
     },
     data: new URLSearchParams(data).toString(),
     proxy: false,
+    timeout: 20_000,
   })
   if (
     !res.data ||
