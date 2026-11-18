@@ -1,5 +1,5 @@
 const QRCode = require('qrcode')
-const { generateChainId } = require('../util/index')
+const { generateChainId } = require('../../protocol/shared')
 
 module.exports = (query) => {
   return new Promise(async (resolve) => {

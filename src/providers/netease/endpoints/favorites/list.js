@@ -1,6 +1,6 @@
 // 喜欢的歌曲(无序)
 
-const createOption = require('../util/option.js')
+const createOption = require('../../protocol/options')
 module.exports = (query, request) => {
   const data = {
     uid: query.uid,

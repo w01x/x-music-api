@@ -1,4 +1,4 @@
-const createOption = require('../util/option.js')
+const createOption = require('../../protocol/options')
 module.exports = async (query, request) => {
   const data = {}
   let result = await request(

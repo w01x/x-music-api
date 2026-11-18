@@ -13,7 +13,7 @@ const {
   cookieToJson,
   cookieObjToString,
   toBoolean,
-} = require('./index')
+} = require('./shared')
 const { URLSearchParams, URL } = require('url')
 const { APP_CONF } = require('./config.json')
 

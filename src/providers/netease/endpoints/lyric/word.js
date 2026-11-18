@@ -1,6 +1,6 @@
 // 新版歌词 - 包含逐字歌词
 
-const createOption = require('../util/option.js')
+const createOption = require('../../protocol/options')
 module.exports = (query, request) => {
   const data = {
     id: query.id,

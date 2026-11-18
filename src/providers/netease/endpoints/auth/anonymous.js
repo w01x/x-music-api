@@ -2,10 +2,10 @@ const CryptoJS = require('crypto-js')
 const path = require('path')
 const fs = require('fs')
 const ID_XOR_KEY_1 = '3go8&$8*3*3h0k(2)2'
-const logger = require('../util/logger.js')
+const logger = require('../../protocol/logger')
 
-const createOption = require('../util/option.js')
-const { generateDeviceId } = require('../util/index')
+const createOption = require('../../protocol/options')
+const { generateDeviceId } = require('../../protocol/shared')
 
 // function getRandomFromList(list) {
 //   return list[Math.floor(Math.random() * list.length)]

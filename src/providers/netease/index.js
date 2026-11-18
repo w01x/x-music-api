@@ -1,21 +1,22 @@
-const request = require('./legacy/util/request')
+const request = require('./protocol/request')
 const { AppError } = require('../../errors')
+const { mapTrack, mapLoginSession } = require('./adapter')
 
 const modules = {
-  search: require('./legacy/module/search'),
-  songDetail: require('./legacy/module/song_detail'),
-  lyric: require('./legacy/module/lyric'),
-  lyricNew: require('./legacy/module/lyric_new'),
-  songUrl: require('./legacy/module/song_url_v1'),
-  loginQrKey: require('./legacy/module/login_qr_key'),
-  loginQrCreate: require('./legacy/module/login_qr_create'),
-  loginQrCheck: require('./legacy/module/login_qr_check'),
-  loginStatus: require('./legacy/module/login_status'),
-  loginCellphone: require('./legacy/module/login_cellphone'),
-  captchaSent: require('./legacy/module/captcha_sent'),
-  captchaVerify: require('./legacy/module/captcha_verify'),
-  like: require('./legacy/module/like'),
-  likeList: require('./legacy/module/likelist'),
+  search: require('./endpoints/search'),
+  songDetail: require('./endpoints/song/detail'),
+  lyric: require('./endpoints/lyric/standard'),
+  lyricNew: require('./endpoints/lyric/word'),
+  songUrl: require('./endpoints/song/url'),
+  loginQrKey: require('./endpoints/auth/qr-key'),
+  loginQrCreate: require('./endpoints/auth/qr-create'),
+  loginQrCheck: require('./endpoints/auth/qr-check'),
+  loginStatus: require('./endpoints/auth/status'),
+  loginCellphone: require('./endpoints/auth/phone-login'),
+  captchaSent: require('./endpoints/auth/phone-code-send'),
+  captchaVerify: require('./endpoints/auth/phone-code-verify'),
+  like: require('./endpoints/favorites/set'),
+  likeList: require('./endpoints/favorites/list'),
 }
 
 async function callModule(name, query, cookie) {
@@ -34,61 +35,6 @@ async function callModule(name, query, cookie) {
 async function callBody(name, query, cookie) {
   const response = await callModule(name, query, cookie)
   return response.body || {}
-}
-
-function mapArtist(artist) {
-  return {
-    platform: 'netease',
-    id: String(artist?.id || ''),
-    name: String(artist?.name || ''),
-  }
-}
-
-function mapAlbum(album) {
-  if (!album) {
-    return null
-  }
-  return {
-    platform: 'netease',
-    id: String(album.id || ''),
-    title: String(album.name || ''),
-    coverUrl: String(album.picUrl || ''),
-  }
-}
-
-function mapTrack(song) {
-  const artists = song.artists || song.ar || []
-  const album = song.album || song.al
-  return {
-    platform: 'netease',
-    id: String(song.id || ''),
-    title: String(song.name || ''),
-    artists: artists.map(mapArtist),
-    album: mapAlbum(album),
-    coverUrl: String(album?.picUrl || ''),
-    durationMs: Number(song.duration ?? song.dt) || 0,
-  }
-}
-
-function mapLoginSession(body) {
-  const data = body.data || body
-  const account = data.account || null
-  const profile = data.profile || null
-  const cookie = String(body.cookie || '')
-  return {
-    platform: 'netease',
-    anonymous: !cookie,
-    loggedIn: Boolean(account || profile),
-    accountId: String(account?.id || profile?.userId || ''),
-    profile: profile
-      ? {
-          id: String(profile.userId || ''),
-          nickname: String(profile.nickname || ''),
-          avatarUrl: String(profile.avatarUrl || ''),
-        }
-      : null,
-    cookie: cookie || null,
-  }
 }
 
 function createNeteaseProvider() {
