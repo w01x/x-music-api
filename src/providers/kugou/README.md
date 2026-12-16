@@ -1,53 +1,56 @@
 # Kugou Provider
 
-Reserved provider slot. Implement only after search, detail, lyrics and playback
-are independently verified.
+This adapter runs the required KuGou request modules inside the Minimo API
+process and maps their responses to Minimo's platform-neutral contract. A
+separate KuGouMusicApi server is no longer required during normal operation.
 
-## Candidate routes
-
-The candidate project is `MakcRe/KuGouMusicApi`, a self-hosted service rather
-than an official Kugou consumer API.
+## Configuration
 
 ```text
-/search
-/search/lyric
-/lyric
-/song/detail
-/song/album
-/song/relate
-/song/versions
+KUGOU_PROVIDER_MODE=native
+KUGOU_MUSIC_SEARCH_PATH=/search
+KUGOU_MUSIC_DETAIL_PATH=/privilege/lite
+KUGOU_MUSIC_LYRIC_SEARCH_PATH=/search/lyric
+KUGOU_MUSIC_LYRIC_PATH=/lyric
+KUGOU_MUSIC_PLAYBACK_PATH=/song/url
+KUGOU_MUSIC_QR_KEY_PATH=/login/qr/key
+KUGOU_MUSIC_QR_CHECK_PATH=/login/qr/check
 ```
 
-## Confirmed inputs
+`KUGOU_PROVIDER_MODE=http` plus `KUGOU_MUSIC_API_BASE` is retained only for
+legacy HTTP debugging and integration tests.
 
-- Search uses `keywords`, `page`, `pagesize` and `type=song` for tracks.
-- Search may require Cookie or Set-Cookie authentication; `error_code: 152`
-  is an authentication-related failure signal.
-- Search and playback may depend on device registration, login state and
-  quality entitlements; anonymous search cannot be assumed to work.
-- Track identity is based on Kugou `hash` and may also involve
-  `album_audio_id`.
-- Lyrics use a two-step flow:
-  1. `/search/lyric?hash=...` returns lyric ID and accesskey.
-  2. `/lyric?id=...&accesskey=...&fmt=lrc|krc&decode=true`.
+## Implemented capabilities
 
-## Still required
+- Search by keyword with page size and offset conversion.
+- Track detail keyed by Kugou `hash`.
+- Two-step lyric lookup and decoded LRC retrieval.
+- Playback URL resolution using `hash`, `album_id` and `album_audio_id` when
+  detail data is available. Logged-in requests follow the upstream chain:
+  `/song/url`, `/user/verify`, `/song/auth`, then `/song/url/auth`.
+  `/song/url/new` is used only as the final fallback because the upstream
+  documents that its audio can be encrypted. Minimo does not call
+  `/song/url/auth/merge` by default because the checked upstream revision can
+  terminate its process when the inner `/song/auth` request rejects.
+- Cookie session recognition.
+- Range-capable audio proxying through `/v1/media/kugou/:id`.
+- Ranking directory, ranking detail and paginated ranking tracks through
+  `/v1/browse/charts`.
+- Playlist category, list and detail browsing through `/v1/browse/playlists`.
 
-Search, track detail and playback responses must be inspected before mapping
-them to `MusicTrack`. In particular, confirm the exact fields for title,
-artists, album, cover, duration, playback URL, quality and expiry.
+Favorites remain disabled. QR and phone login routes are implemented through
+the upstream service; real SMS delivery depends on Kugou's current risk rules
+and has not been treated as verified without a real user login.
 
-## Source-level findings
+## Risks
 
-- Song search calls the Kugou Android `/v2/search/song` endpoint through the
-  `complexsearch.kugou.com` router and requires authentication cookies.
-- Playback candidates are `/song/url`, `/song/url/new`, `/song/url/auth` and
-  `/song/url/auth/merge`. They use `hash` plus `album_audio_id`, optional auth
-  and `open_time`, and may require login and a registered `dfid`.
-- Device registration uses the risk registration flow and returns `dfid`.
-- Session fields include `token`, `userid`, `mid`, `dfid`,
-  `KUGOU_API_GUID` and `KUGOU_API_DEV`.
-- Lyrics are decoded from a two-step lyric search/download flow and KRC lyrics
-  may require the candidate's decoder.
-- The candidate is a large, stateful implementation. Minimo should vendor only
-  the required client modules and crypto helpers, not the entire API surface.
+- Search and playback can require Cookie or device-registration state.
+- Kugou may return HTTP 502 for business validation failures, so Minimo reads
+  the business error text instead of exposing only the gateway-style status.
+- Invalid `dfid=undefined` cookies from device registration are discarded so
+  they cannot override the upstream device identifier.
+- Playback quality depends on login state and quality entitlements.
+- Route paths can differ between KuGouMusicApi versions, so they are
+  configurable.
+- Minimo forwards only playback URLs returned to the user's authorized session
+  and does not bypass copyright or membership controls.

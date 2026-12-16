@@ -6,3 +6,11 @@ node_modules/
 anonymous_token
 data/minimo-history.json
 data/minimo-history.json.tmp
+data/*.sqlite
+data/*.sqlite-*
+data/credential-master.key
+data/backup-*/
+data/*.backup-*
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

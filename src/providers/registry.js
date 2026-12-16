@@ -1,4 +1,6 @@
 const { createNeteaseProvider } = require('./netease')
+const { createQQMusicProvider } = require('./qq')
+const { createKugouProvider } = require('./kugou')
 
 function disabledProvider(platform) {
   return {
@@ -16,12 +18,12 @@ function disabledProvider(platform) {
   }
 }
 
-function createProviderRegistry() {
+function createProviderRegistry(options = {}) {
   return {
-    netease: createNeteaseProvider(),
+    netease: createNeteaseProvider(options.netease),
     qishui: disabledProvider('qishui'),
-    qq: disabledProvider('qq'),
-    kugou: disabledProvider('kugou'),
+    qq: createQQMusicProvider(options.qq),
+    kugou: createKugouProvider(options.kugou),
     local: disabledProvider('local'),
   }
 }

@@ -1,0 +1,76 @@
+const {
+  apiver,
+  appid,
+  srcappid,
+  clientver,
+  liteAppid,
+  liteClientver,
+} = require('./config.json')
+const {
+  cryptoAesDecrypt,
+  cryptoAesEncrypt,
+  cryptoMd5,
+  cryptoRSAEncrypt,
+  rsaEncrypt2,
+  cryptoSha1,
+  playlistAesEncrypt,
+  playlistAesDecrypt,
+  publicLiteRasKey,
+  publicRasKey,
+} = require('./crypto')
+const { createRequest } = require('./request')
+const {
+  signKey,
+  signParams,
+  signParamsKey,
+  signCloudKey,
+  signatureAndroidParams,
+  signatureRegisterParams,
+  signatureWebParams,
+} = require('./helper')
+const {
+  randomString,
+  decodeLyrics,
+  parseCookieString,
+  cookieToJson,
+  randomNumber,
+  calculateMid,
+  generateWebGLHash,
+  isUUIDv4,
+} = require('./util')
+
+const isLite = process.env.platform === 'lite'
+
+module.exports = {
+  apiver,
+  appid: isLite ? liteAppid : appid,
+  srcappid,
+  clientver: isLite ? liteClientver : clientver,
+  isLite,
+  cryptoAesDecrypt,
+  cryptoAesEncrypt,
+  cryptoMd5,
+  cryptoRSAEncrypt,
+  rsaEncrypt2,
+  cryptoSha1,
+  playlistAesEncrypt,
+  playlistAesDecrypt,
+  createRequest,
+  signKey,
+  signParams,
+  signParamsKey,
+  signCloudKey,
+  signatureAndroidParams,
+  signatureRegisterParams,
+  signatureWebParams,
+  randomString,
+  decodeLyrics,
+  parseCookieString,
+  cookieToJson,
+  publicLiteRasKey,
+  publicRasKey,
+  randomNumber,
+  calculateMid,
+  generateWebGLHash,
+  isUUIDv4,
+}

@@ -8,20 +8,25 @@
   "scripts": {
     "dev": "nodemon index.js",
     "start": "node index.js",
+    "email:test": "node scripts/test-email.js",
     "test": "node --test test/minimo.test.js"
   },
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
-    "axios": "^1.16.1",
+    "axios": "^1.22.0",
     "crypto-js": "^4.2.0",
     "dotenv": "^17.4.2",
-    "express": "^5.2.1",
-    "node-forge": "^1.4.0",
-    "pac-proxy-agent": "^7.2.0",
+    "express": "^5.3.0",
+    "express-fileupload": "^1.6.0",
+    "node-forge": "^1.4.5",
+    "nodemailer": "^10.6.7",
+    "pac-proxy-agent": "^9.1.1",
+    "qqmusic-api-enhanced": "^1.0.11",
     "qrcode": "^1.5.4",
-    "tunnel": "^0.0.6"
+    "tunnel": "^0.0.6",
+    "xml2js": "^0.6.2"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

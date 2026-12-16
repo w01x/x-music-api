@@ -1,37 +1,39 @@
 # QQ Music Provider
 
-Reserved provider slot. Do not expose production routes until licensing,
-authentication and playback URL behavior have been verified.
+This adapter calls `qqmusic-api-enhanced` directly and maps its responses into
+Minimo's platform-neutral contract. It does not use a global cookie store.
 
-## Candidate routes
+Search, detail, lyrics, playback and QR login run in-process. Anonymous users
+can search and browse without connecting an account.
 
-The following routes were identified in a candidate Node.js implementation:
+Public account binding is handled by `AccountService`. QR sessions can only be
+read or cancelled by the anonymous Minimo user that created them. The QQ Cookie
+is encrypted with AES-256-GCM and is never returned to the browser.
 
-```text
-/search
-/search/quick
-/song
-/lyric
-/song/url
-/song/urls
-/user/setCookie
-```
+The upstream package supports Phone QQ QR, QQ Music app QR, WeChat QR, login
+status validation and credential refresh.
 
-The implementation is older and must be verified against the current platform.
-In particular, the response shape for playback URLs and the Cookie refresh
-process are not yet confirmed.
+## Implemented capabilities
 
-## Source-level findings
+- Search by keyword with page size and offset conversion.
+- Track detail keyed by QQ `mid`.
+- Decoded LRC, translation and optional word lyrics.
+- Playback URL resolution from the enhanced VKey client.
+- Cookie session recognition from the current Minimo user's encrypted binding.
+- Range-capable audio proxying through `/v1/media/qq/:id`.
+- Phone QQ, mobile QQ Music and WeChat QR login.
+- Public QQ Music chart directory/detail through the `musicToplist` CGI.
+- QQ playlist categories, category playlists and playlist detail.
 
-- Search uses `/search` with `key`, `pageNo`, `pageSize` and `t=0`.
-- Song detail calls the QQ `music.pf_song_detail_svr` module with `song_mid`.
-- Song identity is based on `songmid`; playback can also require
-  `strMediaId/mediaId`. Playback uses the QQ vkey server, then combines a `purl`
-  with a stream domain from `sip`.
-- Playback requires `uin` and `qqmusic_key`/`qm_keyst` cookies. Playback URLs
-  contain a vkey and must not be treated as permanent links.
-- Lyrics are returned from QQ as base64 fields and the candidate decodes them
-  into `lyric` and `trans`.
-- The candidate's Cookie implementation writes user cookies into local JSON
-  files and contains shared-account behavior. That part must not be reused for
-  Minimo.
+Favorites and phone login remain disabled until their upstream contracts are
+verified. The former environment-level QQ Cookie is intentionally unsupported
+because it would give every Minimo user the same QQ identity.
+
+## Risks
+
+- QQ playback URLs contain short-lived vkeys and can require valid `uin` and
+  `qqmusic_key`/`qm_keyst` cookies.
+- Search and detail fields can differ between upstream versions; route paths
+  are therefore configurable.
+- Membership and copyright restrictions must be enforced by QQ and the user's
+  authorized session. Minimo does not bypass them.

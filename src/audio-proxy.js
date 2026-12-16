@@ -7,10 +7,14 @@ const { AppError } = require('./errors')
 
 const httpAgent = new http.Agent({ keepAlive: true })
 const httpsAgent = new https.Agent({ keepAlive: true })
+const PLATFORM_REFERERS = {
+  netease: 'https://music.163.com/',
+  qq: 'https://y.qq.com/',
+  kugou: 'https://www.kugou.com/',
+}
 
-async function streamTrackAudio(req, res, service) {
+async function streamTrackAudio(req, res, service, cookie = '') {
   const { platform, id } = req.params
-  const cookie = req.get('x-music-cookie') || req.query.cookie || ''
   const playback = await service.resolvePlayback({
     platform,
     id,
@@ -34,24 +38,41 @@ async function streamTrackAudio(req, res, service) {
   const headers = {
     'User-Agent':
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
-    Referer: 'https://music.163.com/',
+    Referer: PLATFORM_REFERERS[platform] || 'about:blank',
   }
   if (req.headers.range) {
     headers.Range = req.headers.range
   }
 
-  const upstream = await axios({
-    method: 'GET',
-    url: playback.directUrl,
-    headers,
-    responseType: 'stream',
-    timeout: 30_000,
-    decompress: false,
-    maxRedirects: 5,
-    validateStatus: (status) => status >= 200 && status < 400,
-    httpAgent,
-    httpsAgent,
-  })
+  let upstream
+  try {
+    upstream = await axios({
+      method: 'GET',
+      url: playback.directUrl,
+      headers,
+      responseType: 'stream',
+      timeout: 30_000,
+      decompress: false,
+      maxRedirects: 5,
+      validateStatus: (status) => status >= 200 && status < 400,
+      httpAgent,
+      httpsAgent,
+    })
+  } catch (error) {
+    const status = Number(error?.response?.status)
+    if ([401, 403, 410].includes(status)) {
+      throw new AppError(
+        'PLAYBACK_URL_EXPIRED',
+        '播放链接已失效或当前账号无权访问',
+        502,
+      )
+    }
+    throw new AppError(
+      'AUDIO_UPSTREAM_FAILED',
+      '音频上游请求失败',
+      502,
+    )
+  }
 
   if (upstream.headers['content-type']) {
     res.set('Content-Type', upstream.headers['content-type'])
@@ -64,6 +85,7 @@ async function streamTrackAudio(req, res, service) {
   }
   res.set('Accept-Ranges', upstream.headers['accept-ranges'] || 'bytes')
   res.set('Cache-Control', 'no-store')
+  res.set('X-Accel-Buffering', 'no')
   res.status(upstream.status)
 
   const destroyUpstream = () => {
